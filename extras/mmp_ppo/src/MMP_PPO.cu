@@ -1813,6 +1813,7 @@ struct PPO {
                        : obs.coff || O > 1024                      ? "one observation for actor and critic, of at most 1024 floats"
                        : T % minibatches                           ? "a rollout of a multiple of num_mini_batches steps"
                        : world > 1                                 ? "a single GPU"
+                       : obs.OR != obs.OPa || obs.OR != obs.OPc     ? "an observation width whose round-up to 4 (the raw rows) equals the network input rows' round-up to 8: the rollout writes normalized rows at the raw stride and the networks read at the network-input stride, so when the two differ the minibatch inputs are scrambled"
                                                                    : nullptr;
     if (need) { fprintf(stderr, "MMP_PPO: direct minibatches need %s\n", need); return false; }
     std::vector<int> idx(size_t(T) * N);
